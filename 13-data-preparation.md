@@ -293,7 +293,6 @@ The parser builds a nested structure:
 ### Running the Parser
 
 ```bash
-cd trashcan/bible
 python3 parse_asv.py
 ```
 
