@@ -519,6 +519,202 @@ public String getVerse(...) {
 }
 ```
 
+## MCP (Model Context Protocol) vs. LangChain4j Tools
+
+### What is MCP?
+
+**MCP (Model Context Protocol)** is a protocol developed by Anthropic that allows AI applications to connect to external data sources and tools. It's a standardized way for AI assistants to access resources and perform actions.
+
+**Key Features:**
+- Standardized protocol for tool/resource access
+- Language-agnostic (works with any language)
+- Server-based architecture (tools run as separate servers)
+- Resource discovery and management
+
+### MCP Architecture
+
+```mermaid
+graph TB
+    A["AI Application"] --> B["MCP Client"]
+    B --> C["MCP Server 1<br/>Tools & Resources"]
+    B --> D["MCP Server 2<br/>Tools & Resources"]
+    B --> E["MCP Server 3<br/>Tools & Resources"]
+    
+    style B fill:#fff3cd
+    style C fill:#d1ecf1
+    style D fill:#d1ecf1
+    style E fill:#d1ecf1
+```
+
+**MCP Flow:**
+1. AI application connects to MCP servers
+2. Servers expose tools and resources
+3. AI application discovers available tools
+4. AI calls tools through MCP protocol
+5. Tools execute and return results
+
+### LangChain4j Tools vs. MCP
+
+| Aspect | LangChain4j Tools | MCP |
+|--------|------------------|-----|
+| **Integration** | Direct Java methods | Protocol-based servers |
+| **Language** | Java only | Language-agnostic |
+| **Setup** | Simple (`@Tool` annotation) | Requires MCP server setup |
+| **Deployment** | Same JVM | Separate processes/servers |
+| **Discovery** | Compile-time | Runtime discovery |
+| **Type Safety** | Strong (Java types) | JSON-based (less type-safe) |
+| **Performance** | Fast (in-process) | Network overhead |
+| **Flexibility** | Java ecosystem | Any language/tool |
+
+### When to Use Each
+
+#### Use LangChain4j Tools When:
+
+✅ **You're building a Java application**
+- Direct integration with Spring Boot
+- Type-safe method calls
+- Simple setup with `@Tool` annotation
+
+✅ **Tools are part of your application**
+- Same deployment unit
+- Direct access to services
+- Fast execution (no network calls)
+
+✅ **You want simplicity**
+- No additional infrastructure
+- Everything in one codebase
+- Easy to test and debug
+
+**Example:**
+```java
+@Component
+public class BibleTools {
+    @Tool("Get a verse")
+    public String getVerse(String bookName, int chapter, int verse) {
+        // Direct Java method call
+        return bibleService.getVerse(bookName, chapter, verse);
+    }
+}
+```
+
+#### Use MCP When:
+
+✅ **You need multi-language support**
+- Tools written in Python, Node.js, etc.
+- Different teams/languages
+- Existing tools in other languages
+
+✅ **Tools are separate services**
+- Microservices architecture
+- Tools run independently
+- Need to scale tools separately
+
+✅ **You want standardized protocol**
+- Multiple AI applications can use same tools
+- Tool reuse across projects
+- Protocol-based integration
+
+**Example MCP Server (Python):**
+```python
+# MCP server exposing Bible tools
+@mcp.tool()
+def get_verse(book_name: str, chapter: int, verse: int) -> str:
+    """Get a Bible verse."""
+    return bible_service.get_verse(book_name, chapter, verse)
+```
+
+### Comparison Example
+
+**Same functionality, different approaches:**
+
+**LangChain4j (Java):**
+```java
+@Component
+public class BibleTools {
+    @Tool("Get a Bible verse")
+    public String getVerse(String bookName, int chapter, int verse) {
+        return bibleService.getVerse(bookName, chapter, verse);
+    }
+}
+
+// Use directly
+BibleAssistant assistant = AiServices.builder(BibleAssistant.class)
+    .chatModel(chatModel)
+    .tools(bibleTools)  // Direct injection
+    .build();
+```
+
+**MCP (Protocol-based):**
+```python
+# MCP Server (Python)
+@mcp.tool()
+def get_verse(book_name: str, chapter: int, verse: int) -> str:
+    return bible_service.get_verse(book_name, chapter, verse)
+```
+
+```java
+// MCP Client (Java)
+MCPClient client = new MCPClient("http://mcp-server:8080");
+BibleAssistant assistant = AiServices.builder(BibleAssistant.class)
+    .chatModel(chatModel)
+    .tools(client.getTools())  // Discovered via MCP
+    .build();
+```
+
+### Hybrid Approach
+
+You can use both together:
+
+```java
+@Component
+public class BibleTools {
+    // LangChain4j tools for core functionality
+    @Tool("Get a verse")
+    public String getVerse(String bookName, int chapter, int verse) {
+        return bibleService.getVerse(bookName, chapter, verse);
+    }
+}
+
+// MCP tools for external services
+MCPClient externalTools = new MCPClient("http://external-tools:8080");
+
+BibleAssistant assistant = AiServices.builder(BibleAssistant.class)
+    .chatModel(chatModel)
+    .tools(bibleTools, externalTools.getTools())  // Both!
+    .build();
+```
+
+### Key Differences Summary
+
+**LangChain4j Tools:**
+- ✅ Simple: Just add `@Tool` annotation
+- ✅ Fast: In-process execution
+- ✅ Type-safe: Java types
+- ✅ Integrated: Part of your application
+- ❌ Java-only: Can't easily use tools from other languages
+
+**MCP:**
+- ✅ Flexible: Any language
+- ✅ Standardized: Protocol-based
+- ✅ Distributed: Separate services
+- ✅ Reusable: Share tools across applications
+- ❌ More complex: Requires MCP server setup
+- ❌ Network overhead: Inter-process communication
+
+### Recommendation
+
+**For most Java applications:** Use LangChain4j tools
+- Simpler setup
+- Better performance
+- Type safety
+- Direct integration
+
+**Consider MCP when:**
+- You need tools from other languages
+- Tools are separate microservices
+- You want to share tools across multiple AI applications
+- You have existing tools in other languages
+
 ## Quick Reference
 
 ### Basic Tool Template
@@ -568,8 +764,13 @@ Now that you can build tools:
 ✅ **Limit results** - prevent overwhelming responses  
 ✅ **Log tool calls** - helps with debugging  
 ✅ **Test your tools** - ensure they work correctly  
+✅ **LangChain4j tools** = Simple, fast, type-safe (recommended for Java apps)  
+✅ **MCP** = Protocol-based, language-agnostic (use when you need multi-language or distributed tools)  
 
-**Remember:** Tools are just Java methods. Write them like any other method, add `@Tool`, and describe them well!
+**Remember:** 
+- For most Java applications, LangChain4j tools are the best choice (simple, fast, type-safe)
+- Consider MCP when you need tools from other languages or want a standardized protocol
+- Tools are just Java methods. Write them like any other method, add `@Tool`, and describe them well!
 
 ---
 
@@ -578,3 +779,4 @@ Now that you can build tools:
 | [← Previous](04-llm-configuration) | [Home](home) | [Next →](06-advanced-tools) |
 |:---|:---:|---:|
 | Chapter 4: LLM Configuration | Building Agentic AI Applications with Java | Chapter 6: Advanced Tools |
+
