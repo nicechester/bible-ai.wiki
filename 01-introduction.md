@@ -292,3 +292,11 @@ Ready? Let's build something amazing! 🚀
 
 **Remember:** Agentic AI is about giving AI the ability to **act**, not just **talk**.
 
+---
+
+## Navigation
+
+| [← Previous](home) | [Home](home) | [Next →](02-project-setup) |
+|:---|:---:|---:|
+| Table of Contents | Building Agentic AI Applications with Java | Chapter 2: Project Setup |
+
