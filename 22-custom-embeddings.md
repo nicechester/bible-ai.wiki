@@ -118,8 +118,8 @@ List<Embedding> embeddings = embeddingModel.embedAll(segments).content();
 ```mermaid
 sequenceDiagram
     participant App
-    participant Model["All-MiniLM-L6-v2<br/>(ONNX)"]
-    participant Store["Embedding Store"]
+    participant Model as All-MiniLM-L6-v2 (ONNX)
+    participant Store as Embedding Store
     
     App->>Model: embedAll(segments)
     Model->>Model: Process with ONNX (local)
@@ -333,8 +333,8 @@ For 100,000 text segments (average 50 tokens each = 5M tokens):
 ```mermaid
 sequenceDiagram
     participant App
-    participant OpenAI["OpenAI API"]
-    participant Store["Embedding Store"]
+    participant OpenAI as OpenAI API
+    participant Store as Embedding Store
     
     App->>OpenAI: embedAll(segments) [API call]
     OpenAI->>OpenAI: Generate embeddings
