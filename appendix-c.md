@@ -4,7 +4,7 @@ Example projects to learn from.
 
 ## Bible-AI
 
-**Location:** `trashcan/Bible-AI`
+**Location:** `https://github.com/nicechester/bible-ai`
 
 **Features:**
 - Korean Revised Version Bible
@@ -17,32 +17,6 @@ Example projects to learn from.
 - `BibleTools.java` - Tool definitions
 - `RAGConfig.java` - RAG setup
 - `SessionMemoryManager.java` - Session management
-
-## Lexicon-DBAi
-
-**Location:** `trashcan/Lexicon-DBAi`
-
-**Features:**
-- Database agent
-- Schema-aware queries
-- Safety service
-
-## Quick Reference
-
-### Project Structure
-
-```
-project/
-├── src/main/java/
-│   ├── agent/          # AI agents
-│   ├── tool/           # Tools
-│   ├── config/         # Configuration
-│   ├── service/        # Services
-│   └── controller/     # REST API
-└── src/main/resources/
-    ├── application.yml
-    └── static/         # Frontend
-```
 
 ## Next Steps
 
@@ -65,3 +39,4 @@ project/
 | [← Previous](appendix-b) | [Home](home) | |
 |:---|:---:|---:|
 | Appendix B: Troubleshooting Guide | Building Agentic AI Applications with Java | |
+
